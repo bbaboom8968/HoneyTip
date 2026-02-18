@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <div class="logo">
+        <i class="ph-fill ph-jar-label" id="logo-home-btn" style="cursor: pointer;"></i>
+        <h1>개꿀팁</h1>
+    </div>
+    <div class="view-switcher">
+        <div class="active-pill"></div>
+        <button class="switch-btn active" data-view="my">
+            <i class="ph-fill ph-hexagon"></i>
+            <span>내 꿀팁</span>
+        </button>
+        <button class="switch-btn" data-view="community">
+            <svg class="honeycomb-icon" viewBox="-24 -24 304 304" width="18" height="18">
+                <path fill="currentColor"
+                    d="M224,100.32V155.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8,13.86V100.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,224,100.32Z"
+                    opacity="0.2"></path>
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"
+                    d="M224,100.32V155.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8,13.86V100.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,224,100.32Z">
+                </path>
+                <path fill="currentColor"
+                    d="M112,36.32V91.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8,13.86V36.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,112,36.32Z"
+                    opacity="0.2"></path>
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"
+                    d="M112,36.32V91.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8,13.86V36.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,112,36.32Z">
+                </path>
+                <path fill="currentColor"
+                    d="M112,164.32V219.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8-13.86V164.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,112,164.32Z"
+                    opacity="0.2"></path>
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"
+                    d="M112,164.32V219.68a16,16,0,0,1-8,13.86l-48,27.71a16,16,0,0,1-16,0l-48-27.71a16,16,0,0,1-8-13.86V164.32a16,16,0,0,1,8-13.86l48-27.71a16,16,0,0,1,16,0l48,27.71A16,16,0,0,1,112,164.32Z">
+                </path>
+            </svg>
+            <span>모두의 팁</span>
+        </button>
+        <button class="switch-btn" data-view="saved">
+            <i class="ph-bold ph-bookmark-simple"></i>
+            <span>저장소</span>
+        </button>
+    </div>
+    <div class="header-actions">
+        <button class="primary-btn" id="header-add-btn">
+            <i class="ph-bold ph-plus"></i> <span>새 꿀팁</span>
+        </button>
+    </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Featured Section (Community View Only) -->
+        <section id="featured-section" class="featured-section hidden">
+            <h2>🔥 오늘의 추천 꿀팁</h2>
+            <div class="featured-scroll">
+                <!-- Featured items injected via JS -->
+            </div>
+        </section>
+
+        <!-- 카테고리 헤더 (팁슬롯 뷰에서만 표시) -->
+        <div id="category-header" class="category-header hidden">
+            <button id="back-to-categories" class="back-btn">
+                <i class="ph-bold ph-arrow-left"></i>
+            </button>
+            <h2 id="current-category-title">카테고리명</h2>
+        </div>
+
+        <!-- 벤또 그리드 (내 꿀팁 - 카테고리 뷰) -->
+        <div id="bento-grid" class="bento-grid hidden">
+            <!-- 카테고리 슬롯들이 JS로 렌더링 -->
+        </div>
+
+        <div class="masonry-grid" id="masonry-grid">
+            <!-- Items will be injected here -->
+        </div>
+    </main>
+
+    <!-- Dynamic Dock -->
+    <div class="dock-container" id="dock-container">
+        <div class="dock-bar">
+            <div class="dock-search">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="원하는 꿀팁 검색...">
+            </div>
+            <div class="dock-actions">
+                <button class="dock-btn" id="settings-btn"><i class="ph-bold ph-gear"></i></button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Add Tip Modal -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>새 꿀팁 추가</h2>
+                <button class="close-btn" id="close-modal">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <form class="add-tip-form">
+                <div class="form-group">
+                    <label>URL 입력 (자동 분석)</label>
+                    <div class="url-input-group">
+                        <input type="url" id="tip-url" placeholder="https://...">
+                        <button type="button" id="ai-analyze-btn" class="ai-btn">
+                            <i class="ph-fill ph-sparkle"></i> AI 요약
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>제목</label>
+                    <input type="text" id="tip-title" placeholder="꿀팁 제목을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>카테고리</label>
+                    <div class="category-select-group">
+                        <!-- Native select hidden but kept for form submission -->
+                        <select id="tip-category" style="display: none;">
+                            <!-- Options will be populated by JS -->
+                        </select>
+
+                        <!-- Custom Dropdown -->
+                        <div class="custom-dropdown" id="custom-category-dropdown">
+                            <div class="selected-option" id="selected-category-display">
+                                <span class="selected-text">카테고리를 선택하세요</span>
+                                <i class="ph-bold ph-caret-down"></i>
+                            </div>
+                            <div class="dropdown-options hidden" id="custom-category-options">
+                                <!-- Options injected via JS -->
+                            </div>
+                        </div>
+
+                        <div id="add-category-btn-container" class="hidden">
+                            <button type="button" class="add-category-btn-large"
+                                onclick="openCategoryManageModalForAdd()">
+                                <i class="ph-bold ph-plus"></i> 카테고리 추가하기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">추가하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Select Modal -->
+    <div id="category-modal-overlay" class="modal-overlay">
+        <div class="modal-content category-modal">
+            <div class="modal-header">
+                <h2>카테고리 선택</h2>
+                <button class="close-btn" id="close-category-modal">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div class="category-options" id="category-options">
+                <!-- 카테고리 옵션들이 JS로 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Manage Modal -->
+    <div id="category-manage-modal-overlay" class="modal-overlay">
+        <div class="modal-content category-modal">
+            <div class="modal-header">
+                <h2>카테고리 관리</h2>
+                <button class="close-btn" id="close-category-manage-modal">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div class="manage-options" id="manage-buttons">
+                <button class="manage-btn" id="rename-category-btn" onclick="showRenameCategoryForm()">
+                    <i class="ph-bold ph-pencil-simple"></i>
+                    이름 바꾸기
+                </button>
+                <button class="manage-btn delete" id="delete-category-btn">
+                    <i class="ph-bold ph-trash"></i>
+                    카테고리 삭제
+                </button>
+            </div>
+            <div class="rename-form hidden" id="rename-form">
+                <div class="input-group">
+                    <label>새 카테고리 이름</label>
+                    <input type="text" id="rename-category-input" placeholder="카테고리 이름 입력" maxlength="20">
+                </div>
+                <div class="custom-category-actions">
+                    <button class="cancel-btn" onclick="cancelRenameCategory()">취소</button>
+                    <button class="confirm-btn" onclick="saveRenameCategory()">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-confirm-modal-overlay" class="modal-overlay">
+        <div class="modal-content category-modal">
+            <div class="modal-header">
+                <h2>정말 삭제하시겠습니까?</h2>
+                <button class="close-btn" id="close-delete-confirm-modal">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div class="delete-confirm-content">
+                <p>이 카테고리에 저장된 꿀팁들도<br />함께 삭제하시겠습니까?</p>
+                <div class="custom-category-actions">
+                    <button class="cancel-btn" id="keep-tips-btn">팁 유지</button>
+                    <button class="confirm-btn delete-all-btn" id="delete-all-btn">모두 삭제</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal-overlay" class="modal-overlay">
+        <div class="modal-content category-modal">
+            <div class="modal-header">
+                <h2>설정</h2>
+                <button class="close-btn" id="close-settings-modal">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <div class="settings-content">
+                <!-- Step 1: Service Selection -->
+                <div id="settings-step-1">
+                    <p class="settings-desc">사용할 AI 서비스를 선택해주세요</p>
+                    <div class="service-buttons">
+                        <button class="service-btn openai" onclick="showApiKeyInput('openai')">
+                            <i class="ph-fill ph-robot"></i>
+                            <span>OpenAI</span>
+                        </button>
+                        <button class="service-btn gemini" onclick="showApiKeyInput('gemini')">
+                            <i class="ph-fill ph-sparkle"></i>
+                            <span>Gemini</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: API Key Input -->
+                <div id="settings-step-2" class="hidden">
+                    <div class="step-header">
+                        <button class="back-icon-btn" onclick="showServiceSelection()">
+                            <i class="ph-bold ph-arrow-left"></i>
+                        </button>
+                        <h3 id="selected-service-title">OpenAI 설정</h3>
+                    </div>
+
+                    <!-- OpenAI Input -->
+                    <div id="openai-input-group" class="input-group hidden">
+                        <label for="openai-api-key-input">OpenAI API Key</label>
+                        <input type="password" id="openai-api-key-input" placeholder="sk-..." autocomplete="off">
+                        <div class="api-guide-link">
+                            <a href="https://platform.openai.com/api-keys" target="_blank">
+                                <i class="ph-bold ph-key"></i> 키 발급받기
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Gemini Input -->
+                    <div id="gemini-input-group" class="input-group hidden">
+                        <label for="gemini-api-key-input">Gemini API Key</label>
+                        <input type="password" id="gemini-api-key-input" placeholder="AIza..." autocomplete="off">
+
+                        <!-- Model Selection Section -->
+                        <div id="gemini-model-selection" class="model-selection-group hidden"
+                            style="margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem;">
+                            <div class="input-group" style="margin-bottom: 0.8rem;">
+                                <label for="gemini-text-model" style="font-size: 0.9rem; color: #666;">텍스트 생성 모델
+                                    (이모티콘/프롬프트)</label>
+                                <select id="gemini-text-model" class="model-select"
+                                    style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;">
+                                    <option value="" disabled selected>모델 불러오는 중...</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="gemini-image-model" style="font-size: 0.9rem; color: #666;">이미지 생성 모델
+                                    (배경화면)</label>
+                                <select id="gemini-image-model" class="model-select"
+                                    style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;">
+                                    <option value="pollinations">Pollinations.ai (무료/기본)</option>
+                                </select>
+                            </div>
+                            <button type="button" id="refresh-models-btn"
+                                style="margin-top: 0.5rem; background: none; border: none; color: #FFB300; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                <i class="ph-bold ph-arrows-clockwise"></i> 모델 리스트 새로고침
+                            </button>
+                        </div>
+                        <p class="helper-text">
+                            AI 기능(자동 요약, 카테고리 생성)을 위해 키가 필요합니다.<br>
+                            이미지 생성은 무료(Pollinations.ai)로 제공됩니다.
+                        </p>
+                        <div class="api-guide-link">
+                            <a href="https://aistudio.google.com/app/apikey" target="_blank">
+                                <i class="ph-bold ph-key"></i> 키 발급받기
+                            </a>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>URL 입력 (자동 분석)</label>
+                        <div class="url-input-group">
+                            <input type="url" id="tip-url" placeholder="https://...">
+                            <button type="button" id="ai-analyze-btn" class="ai-btn">
+                                <i class="ph-fill ph-sparkle"></i> AI 요약
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>제목</label>
+                        <input type="text" id="tip-title" placeholder="꿀팁 제목을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label>카테고리</label>
+                        <div class="category-select-group">
+                            <!-- Native select hidden but kept for form submission -->
+                            <select id="tip-category" style="display: none;">
+                                <!-- Options will be populated by JS -->
+                            </select>
+
+                            <!-- Custom Dropdown -->
+                            <div class="custom-dropdown" id="custom-category-dropdown">
+                                <div class="selected-option" id="selected-category-display">
+                                    <span class="selected-text">카테고리를 선택하세요</span>
+                                    <i class="ph-bold ph-caret-down"></i>
+                                </div>
+                                <div class="dropdown-options hidden" id="custom-category-options">
+                                    <!-- Options injected via JS -->
+                                </div>
+                            </div>
+
+                            <div id="add-category-btn-container" class="hidden">
+                                <button type="button" class="add-category-btn-large"
+                                    onclick="openCategoryManageModalForAdd()">
+                                    <i class="ph-bold ph-plus"></i> 카테고리 추가하기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">추가하기</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Category Select Modal -->
+            <div id="category-modal-overlay" class="modal-overlay">
+                <div class="modal-content category-modal">
+                    <div class="modal-header">
+                        <h2>카테고리 선택</h2>
+                        <button class="close-btn" id="close-category-modal">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="category-options" id="category-options">
+                        <!-- 카테고리 옵션들이 JS로 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Manage Modal -->
+            <div id="category-manage-modal-overlay" class="modal-overlay">
+                <div class="modal-content category-modal">
+                    <div class="modal-header">
+                        <h2>카테고리 관리</h2>
+                        <button class="close-btn" id="close-category-manage-modal">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="manage-options" id="manage-buttons">
+                        <button class="manage-btn" id="rename-category-btn" onclick="showRenameCategoryForm()">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                            이름 바꾸기
+                        </button>
+                        <button class="manage-btn delete" id="delete-category-btn">
+                            <i class="ph-bold ph-trash"></i>
+                            카테고리 삭제
+                        </button>
+                    </div>
+                    <div class="rename-form hidden" id="rename-form">
+                        <div class="input-group">
+                            <label>새 카테고리 이름</label>
+                            <input type="text" id="rename-category-input" placeholder="카테고리 이름 입력" maxlength="20">
+                        </div>
+                        <div class="custom-category-actions">
+                            <button class="cancel-btn" onclick="cancelRenameCategory()">취소</button>
+                            <button class="confirm-btn" onclick="saveRenameCategory()">저장</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation Modal -->
+            <div id="delete-confirm-modal-overlay" class="modal-overlay">
+                <div class="modal-content category-modal">
+                    <div class="modal-header">
+                        <h2>정말 삭제하시겠습니까?</h2>
+                        <button class="close-btn" id="close-delete-confirm-modal">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="delete-confirm-content">
+                        <p>이 카테고리에 저장된 꿀팁들도<br />함께 삭제하시겠습니까?</p>
+                        <div class="custom-category-actions">
+                            <button class="cancel-btn" id="keep-tips-btn">팁 유지</button>
+                            <button class="confirm-btn delete-all-btn" id="delete-all-btn">모두 삭제</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Modal -->
+            <div id="settings-modal-overlay" class="modal-overlay">
+                <div class="modal-content category-modal">
+                    <div class="modal-header">
+                        <h2>설정</h2>
+                        <button class="close-btn" id="close-settings-modal">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                    <div class="settings-content">
+                        <!-- Step 1: Service Selection -->
+                        <div id="settings-step-1">
+                            <p class="settings-desc">사용할 AI 서비스를 선택해주세요</p>
+                            <div class="service-buttons">
+                                <button class="service-btn openai" onclick="showApiKeyInput('openai')">
+                                    <i class="ph-fill ph-robot"></i>
+                                    <span>OpenAI</span>
+                                </button>
+                                <button class="service-btn gemini" onclick="showApiKeyInput('gemini')">
+                                    <i class="ph-fill ph-sparkle"></i>
+                                    <span>Gemini</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: API Key Input -->
+                        <div id="settings-step-2" class="hidden">
+                            <div class="step-header">
+                                <button class="back-icon-btn" onclick="showServiceSelection()">
+                                    <i class="ph-bold ph-arrow-left"></i>
+                                </button>
+                                <h3 id="selected-service-title">OpenAI 설정</h3>
+                            </div>
+
+                            <!-- OpenAI Input -->
+                            <div id="openai-input-group" class="input-group hidden">
+                                <label for="openai-api-key-input">OpenAI API Key</label>
+                                <input type="password" id="openai-api-key-input" placeholder="sk-..."
+                                    autocomplete="off">
+                                <div class="api-guide-link">
+                                    <a href="https://platform.openai.com/api-keys" target="_blank">
+                                        <i class="ph-bold ph-key"></i> 키 발급받기
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Gemini Input -->
+                            <div id="gemini-input-group" class="input-group hidden">
+                                <label for="gemini-api-key-input">Gemini API Key</label>
+                                <input type="password" id="gemini-api-key-input" placeholder="AIza..."
+                                    autocomplete="off">
+
+                                <!-- Model Selection Section -->
+                                <div id="gemini-model-selection" class="model-selection-group hidden"
+                                    style="margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem;">
+                                    <div class="input-group" style="margin-bottom: 0.8rem;">
+                                        <label for="gemini-text-model" style="font-size: 0.9rem; color: #666;">텍스트 생성 모델
+                                            (이모티콘/프롬프트)</label>
+                                        <select id="gemini-text-model" class="model-select"
+                                            style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;">
+                                            <option value="" disabled selected>모델 불러오는 중...</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="gemini-image-model" style="font-size: 0.9rem; color: #666;">이미지 생성
+                                            모델
+                                            (배경화면)</label>
+                                        <select id="gemini-image-model" class="model-select"
+                                            style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;">
+                                            <option value="pollinations">Pollinations.ai (무료/기본)</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" id="refresh-models-btn"
+                                        style="margin-top: 0.5rem; background: none; border: none; color: #FFB300; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                        <i class="ph-bold ph-arrows-clockwise"></i> 모델 리스트 새로고침
+                                    </button>
+                                </div>
+                                <p class="helper-text">
+                                    AI 기능(자동 요약, 카테고리 생성)을 위해 키가 필요합니다.<br>
+                                    이미지 생성은 무료(Pollinations.ai)로 제공됩니다.
+                                </p>
+                                <div class="api-guide-link">
+                                    <a href="https://aistudio.google.com/app/apikey" target="_blank">
+                                        <i class="ph-bold ph-key"></i> 키 발급받기
+                                    </a>
+                                </div>
+                            </div>
+
+                            <button id="save-api-key-btn" class="submit-btn">저장하기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Firebase Scripts (main.js보다 먼저 로드) -->
+            <script src="firebase-config.js"></script>
+            <script src="firebase-auth.js"></script>
+            <script src="firebase-db.js"></script>
+
+            <!-- Main Application Script -->
+            <script src="main.js"></script>
+            </body>
+
+</html>

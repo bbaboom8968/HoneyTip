@@ -1,0 +1,87 @@
+// 733줄의 openCategoryManageModalForAdd 함수를 다음과 같이 수정하세요:
+
+function openCategoryManageModalForAdd() {
+    const container = document.getElementById('add-category-btn-container');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div class="inline-category-form" style="background: #f8f9fa; padding: 1rem; border-radius: 12px; margin-top: 0.5rem;">
+            <div style="margin-bottom: 0.8rem;">
+                <label style="display: block; font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">새 카테고리 이름</label>
+                <input type="text" id="inline-category-name" placeholder="예: 운동, 독서, 취미" maxlength="15" 
+                    style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem;">
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="button" onclick="cancelInlineCategoryAdd()" class="cancel-btn">취소</button>
+                <button type="button" onclick="confirmInlineCategoryAdd()" class="confirm-btn">추가</button>
+            </div>
+        </div>
+    `;
+    
+    setTimeout(() => document.getElementById('inline-category-name')?.focus(), 100);
+}
+
+function cancelInlineCategoryAdd() {
+    const container = document.getElementById('add-category-btn-container');
+    if (!container) return;
+    container.innerHTML = `<button type="button" class="add-category-btn-large" onclick="openCategoryManageModalForAdd()"><i class="ph-bold ph-plus"></i> 카테고리 추가하기</button>`;
+}
+
+async function confirmInlineCategoryAdd() {
+    const input = document.getElementById('inline-category-name');
+    const name = input?.value.trim();
+    
+    if (!name) return alert('카테고리 이름을 입력해주세요.');
+    
+    const confirmBtn = event.target;
+    confirmBtn.disabled = true;
+    confirmBtn.innerText = '생성 중...';
+    
+    try {
+        let emoji = '📌';
+        let image = `https://images.unsplash.com/photo-1557683316-973673baf926?w=600&h=400`;
+        
+        const newId = `custom-${Date.now()}`;
+        const newCategory = { id: newId, name: `${emoji} ${name}`, desc: `${name} 관련 꿀팁`, image, isCustom: true };
+        
+        if (!window.customCategories) window.customCategories = [];
+        window.customCategories.push(newCategory);
+        localStorage.setItem('customCategories', JSON.stringify(window.customCategories));
+        
+        if (typeof saveCustomCategoriesToFirestore === 'function') {
+            await saveCustomCategoriesToFirestore(window.customCategories);
+        }
+        
+        updateCategoryDropdown();
+        document.getElementById('tip-category').value = newId;
+        document.querySelector('#selected-category-display .selected-text').textContent = newCategory.name;
+        
+        cancelInlineCategoryAdd();
+        alert(`✅ "${name}" 카테고리가 추가되었습니다!`);
+    } catch (error) {
+        alert('카테고리 생성 실패: ' + error.message);
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = '추가';
+    }
+}
+
+function updateCategoryDropdown() {
+    const categorySelect = document.getElementById('tip-category');
+    const customOptions = document.getElementById('custom-category-options');
+    if (!categorySelect || !customOptions) return;
+    
+    const allCategories = getAllCategories();
+    categorySelect.innerHTML = allCategories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    customOptions.innerHTML = allCategories.map(cat => `<div class="dropdown-item" data-value="${cat.id}"><span>${cat.name}</span></div>`).join('');
+    
+    customOptions.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', function() {
+            categorySelect.value = this.dataset.value;
+            document.querySelector('#selected-category-display .selected-text').textContent = this.textContent.trim();
+            customOptions.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('selected'));
+            this.classList.add('selected');
+            customOptions.classList.add('hidden');
+        });
+    });
+}
